@@ -6,21 +6,21 @@
 # Цель - распределение маршрутов на день
 
 
-А и Б соседние остановки - они образуют перегон
-Город в конкретный момент времени - граф (остановки, перегоны между ними)
-Остановка - самобытная сущность
-Перегон между А и Б в конкретный момент времени - стоимость (минуты). Разная в обе стороны.
+А и Б соседние остановки - они образуют перегон \
+Город в конкретный момент времени - граф (остановки, перегоны между ними) \
+Остановка - самобытная сущность \
+Перегон между А и Б в конкретный момент времени - стоимость (минуты). Разная в обе стороны. \
 
 
 С 12-13 часов *жители с родной остановкой* "Советская площадь" в кол-ве 100шт. хотят доехать до "Средной рынок". 
 
 ## Данные, необходимые для распределения маршрутов (= вводные города)
 ### demands 
-time_interval src_stop dst_stop demand (N x N)
+time_interval src_stop dst_stop demand (N x N) \
 688 x 688 x 24x4 = 100m
 
 ### (historical) races
-race machine_no dpt_time arr_time race_direction route_no (stop_arrived_at people_before_leaving people_entered arrived_at_this_stop) - параметры конкретного перегона конкретного рейса
+race machine_no dpt_time arr_time race_direction route_no (stop_arrived_at people_before_leaving people_entered arrived_at_this_stop) - параметры конкретного перегона конкретного рейса \
 
 ### routes
 route_no stop order
@@ -32,32 +32,36 @@ machine_no pax_capacity
 time_interval src_stop dst_stop cost(may be +inf)
 
 ### (goal) race_rules / race_specification
-day machine_no route_no first_race_start_time desired_finish_time [ pauses[pause1 ... pause_n] / pauses[regular_pause pause_for_lunch] ]
+day machine_no route_no first_race_start_time desired_finish_time regular_pause pause_for_lunch desired_lunch_time \
 
 Если наступает desired_finish_time, то 
 1. если машина отдыхает, она уходит с маршрута
 2. если машина в рейсе, она его заканчивает и уходит с маршрута
 
 #### Сколько будет машина отдыхать и когда?
-Отдых после каждого рейса - не ограничиваем никак
-Но в целом - отдых конкретной машины за день должен подходить под некоторые условия:
-Под какие именно? Артём, 25-27 Nov
-Как описывать pauses ?
+Отдых после каждого рейса - не ограничиваем никак \
+Но в целом - отдых конкретной машины за день должен подходить под некоторые условия: \
+Под какие именно? \
+Как описывать pauses? \
+**Ответ**: при управлении транспортом более 4.5 часов (мы считаем, что для нашей модели это верно всегда) необходим перерыв минимум в 45 минут, притом его можно разбить как 30+15 \
+**Вывод**: определяем стандартное время отстоя на кольцевой `regular_pause` и увеличенное `pause_for_lunch`. Будем стоять увеличенное время в первую конечку _после_ `desired_lunch_time`.
+**Вывод на будущее для модели прогнозирования**: ограничиваем `regular_pause` снизу 10 минутами, `pause_for_lunch` - 30 минутами. При этом `desired_lunch_time` < `first_race_start_time` + 4.5h \
+Источник: https://arsa.pro/blog/rezhim-truda-otdykha-voditeley/ \
 
-T(A->B) = city_graph.cost(A->B) + F(pax_out, pax_in)
-T(Rest) = F(race_specification.pauses)
+T(A->B) = city_graph.cost(A->B) + F(pax_out, pax_in) \
+T(Rest) = F(race_specification.pauses) \
 
 #### Моделирование поведения пассажира: пересадки
 1. Если приезжает пересадочный автобус, но есть прямой - что делает пассажир?
 
 
 ## Подсчет метрики удовл. жителей:
-the_metrika integral (below) d demand
-* сколько времени?
-* стоимость
-* пересадки - скорее плохо (?)
-* время ожидания на остановке
-* заполненность автобуса
+the_metrika integral (below) d demand \
+* сколько времени? \
+* стоимость \
+* пересадки - скорее плохо (?) \
+* время ожидания на остановке \
+* заполненность автобуса \
 
 ## Вопросы
-* нужны ли станции?
+* нужны ли станции? \
